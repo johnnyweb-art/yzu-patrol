@@ -4,8 +4,10 @@
 //   1. 排程（supabase/cron.sql）每 5 分鐘呼叫一次，到了設定的寄送時間才寄出，同一天只寄一次
 //   2. 管理後台「立即寄送」：由班長或管理者登入後手動觸發
 // 需要的環境變數（Supabase → Edge Functions → Secrets）：
-//   RESEND_API_KEY      寄信服務 Resend 的金鑰
-//   REPORT_FROM         寄件人，例如「校園巡邏系統 <patrol@你的網域>」
+//   GMAIL_USER          （建議）寄件用的 Gmail 地址；與下一項都有設定時改用 Gmail 寄出，可寄給任何信箱
+//   GMAIL_APP_PASSWORD  該 Gmail 的 16 碼「應用程式密碼」（需先開啟兩步驟驗證）
+//   RESEND_API_KEY      未設定 Gmail 時改用寄信服務 Resend（網域未驗證時只能寄到 Resend 註冊信箱）
+//   REPORT_FROM         Resend 寄件人，例如「校園巡邏系統 <patrol@你的網域>」
 //   REPORT_CRON_SECRET  排程呼叫用的密語，需與 cron.sql 相同
 //   ORG_NAME            （選填）報表標題的單位名稱，預設「元智大學」
 import ExcelJS from 'npm:exceljs@4.4.0';
@@ -61,9 +63,28 @@ function toBase64(buf: ArrayBuffer) {
   return btoa(s);
 }
 
+const FROM_NAME = '元智校園巡邏系統';
+
+// 以 Gmail 寄出（SMTP，連接埠 465）。只在設定 GMAIL_USER 與 GMAIL_APP_PASSWORD 時載入，未設定時不影響 Resend 寄送
+async function sendViaGmail(user: string, pass: string, to: string[], subject: string, html: string, filename: string, content: ArrayBuffer) {
+  const { default: nodemailer } = await import('npm:nodemailer@6.9.16');
+  const transport = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user, pass: pass.replace(/\s/g, '') } });
+  try {
+    await transport.sendMail({ from: { name: FROM_NAME, address: user }, to: to.join(','), subject, html,
+      attachments: [{ filename, content: new Uint8Array(content) }] });
+  } catch (e) {
+    // deno-lint-ignore no-explicit-any
+    const err = e as any;
+    if (err?.responseCode === 535 || err?.code === 'EAUTH') throw new Error('Gmail 登入失敗：請確認 GMAIL_USER 與 16 碼應用程式密碼正確，且已開啟兩步驟驗證');
+    throw new Error(`Gmail 寄信失敗：${String(err?.message ?? e).slice(0, 200)}`);
+  } finally { transport.close(); }
+}
+
 async function sendMail(to: string[], subject: string, html: string, filename: string, content: ArrayBuffer) {
+  const gUser = Deno.env.get('GMAIL_USER'), gPass = Deno.env.get('GMAIL_APP_PASSWORD');
+  if (gUser && gPass) return sendViaGmail(gUser, gPass, to, subject, html, filename, content);
   const key = Deno.env.get('RESEND_API_KEY');
-  if (!key) throw new Error('尚未設定 RESEND_API_KEY');
+  if (!key) throw new Error('尚未設定寄信帳號（GMAIL_USER／GMAIL_APP_PASSWORD 或 RESEND_API_KEY）');
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },

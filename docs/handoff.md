@@ -43,6 +43,7 @@
   2. 總務處提供大門、側門實際路線與據點，以及值班室、校安中心電話（`SOS_PHONES`）。
   3. 確認權責單位清單（`RESPONSIBLE_UNITS`）、警衛使用個人或公務手機、系統簡稱（建議「校園巡邏通報系統」）。
   4. 提案表修訂版已交 Johnny（含聯絡資料，未放入程式庫）。
+- 日報表寄件改為可用 Gmail（2026-12-31 部署 daily-report 第 10 版）：設定 Edge Function Secrets `GMAIL_USER`、`GMAIL_APP_PASSWORD` 後自動改用 Gmail 寄出，未設定時仍用 Resend。決定以謝隊長 knshieh@gmail.com 作為寄件帳號，待其建立應用程式密碼並存入 Secrets；收件人已設為 johnnyweb@gmail.com、knshieh@gmail.com。
 - 已知問題：`handle_new_user` 觸發時 app_metadata 尚未寫入，直接在 Supabase 後台新增的帳號會被建成 guard；經 admin 伺服器功能建立則正常。
 
 ## 3. 未完成事項與下一步
