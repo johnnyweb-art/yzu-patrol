@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16222b">
+<title>巡邏點收集</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<script src="vendor/leaflet/leaflet.js" defer></script>
+<style>
+  .pt-map { height: 220px; border-radius: 12px; border: 1.5px solid var(--line); position: relative; z-index: 0; }  /* 地圖圖層不蓋過頂端標題列 */
+  .pt-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; }
+  .pt-item b { font-size: 17px; }
+  .gps { font-size: 15px; }
+  .gps b { font-size: 20px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">YZU Campus Patrol</div>
+      <div class="title">巡邏點收集</div>
+    </div>
+  </header>
+  <main class="view" id="view"><p class="empty">載入中…</p></main>
+</div>
+<script type="module" src="js/collect.js"></script>
+</body>
+</html>
