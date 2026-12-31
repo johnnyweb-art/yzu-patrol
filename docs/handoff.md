@@ -44,6 +44,7 @@
   3. 確認權責單位清單（`RESPONSIBLE_UNITS`）、警衛使用個人或公務手機、系統簡稱（建議「校園巡邏通報系統」）。
   4. 提案表修訂版已交 Johnny（含聯絡資料，未放入程式庫）。
 - 日報表寄件改為可用 Gmail（2026-12-31 部署 daily-report 第 10 版）：設定 Edge Function Secrets `GMAIL_USER`、`GMAIL_APP_PASSWORD` 後自動改用 Gmail 寄出，未設定時仍用 Resend。以謝隊長 knshieh@gmail.com 作為寄件帳號，應用程式密碼已存入 Secrets，2026-12-31 測試寄送兩位收件人皆成功；謝隊長若更改 Google 密碼需重建應用程式密碼；收件人已設為 johnnyweb@gmail.com、knshieh@gmail.com。
+- 2026-12-31 發布「巡邏點收集」頁面 https://johnnyweb-art.github.io/yzu-patrol/collect.html （`collect.html`、`js/collect.js`）：現場拍照、定位、填名稱，送出產出 Excel（前 7 欄同資料填寫範本，內嵌照片）。資料只存手機瀏覽器，不寫入正式資料庫；正式環境 6 個虛擬點保留，待收集資料確認後再替換。
 - 已知問題：`handle_new_user` 觸發時 app_metadata 尚未寫入，直接在 Supabase 後台新增的帳號會被建成 guard；經 admin 伺服器功能建立則正常。
 
 ## 3. 未完成事項與下一步
