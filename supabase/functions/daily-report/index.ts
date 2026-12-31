@@ -3,6 +3,7 @@
 // 觸發方式：
 //   1. 排程（supabase/cron.sql）每 5 分鐘呼叫一次，到了設定的寄送時間才寄出，同一天只寄一次
 //   2. 管理後台「立即寄送」：由班長或管理者登入後手動觸發
+//   3. 測試寄送：帶排程密語（x-cron-secret）並傳入 {"test": true}，立即寄出當天報表
 // 需要的環境變數（Supabase → Edge Functions → Secrets）：
 //   GMAIL_USER          （建議）寄件用的 Gmail 地址；與下一項都有設定時改用 Gmail 寄出，可寄給任何信箱
 //   GMAIL_APP_PASSWORD  該 Gmail 的 16 碼「應用程式密碼」（需先開啟兩步驟驗證）
@@ -123,7 +124,11 @@ Deno.serve(async (req) => {
     const startHour = settings.day_start_hour;
 
     const secret = Deno.env.get('REPORT_CRON_SECRET');
-    if (secret && req.headers.get('x-cron-secret') === secret) {
+    if (secret && req.headers.get('x-cron-secret') === secret && body.test === true) {
+      // 測試寄送：持有排程密語者可立即寄出當天報表，不受寄送時間限制，也不影響當晚的自動寄送
+      trigger = 'test';
+      day = targetReportDay(settings);
+    } else if (secret && req.headers.get('x-cron-secret') === secret) {
       if (!settings.enabled) return json({ skipped: '自動寄送未啟用' });
       if (!isSendDue(settings)) return json({ skipped: '尚未到寄送時間' });
       day = targetReportDay(settings);
